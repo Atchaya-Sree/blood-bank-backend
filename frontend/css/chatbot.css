@@ -1,0 +1,242 @@
+/* ============================================================
+   chatbot.css — LifeLine Assistant widget
+   Scoped entirely under #ll-chatbot to avoid touching existing
+   page styles. Reuses your theme variables (--primary, etc.)
+   where available, with safe fallbacks.
+   ============================================================ */
+
+#ll-chatbot {
+  --ll-primary: var(--primary, #A61C3C);
+  --ll-primary-soft: var(--primary-soft, #f7e2e6);
+  --ll-gold: #C9A227;
+  --ll-text: #1B2430;
+  --ll-soft-text: #6b7280;
+  --ll-bg: #ffffff;
+  --ll-border: #e6e1d8;
+
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 9999;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* ---- Floating toggle button ---- */
+#ll-chatbot .ll-fab {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, var(--ll-primary), #8a1730);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(166, 28, 60, 0.4);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+#ll-chatbot .ll-fab:hover { transform: scale(1.06); }
+#ll-chatbot .ll-fab svg { width: 26px; height: 26px; }
+#ll-chatbot .ll-fab .ll-fab-close-icon { display: none; }
+#ll-chatbot.open .ll-fab .ll-fab-chat-icon { display: none; }
+#ll-chatbot.open .ll-fab .ll-fab-close-icon { display: block; }
+
+/* ---- Chat window ---- */
+#ll-chatbot .ll-window {
+  position: absolute;
+  right: 0;
+  bottom: 72px;
+  width: 340px;
+  max-width: calc(100vw - 40px);
+  height: 480px;
+  max-height: calc(100vh - 120px);
+  background: var(--ll-bg);
+  border: 1px solid var(--ll-border);
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(12px) scale(0.98);
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+#ll-chatbot.open .ll-window {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+/* ---- Header ---- */
+#ll-chatbot .ll-header {
+  background: linear-gradient(135deg, var(--ll-primary), #8a1730);
+  color: #fff;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+#ll-chatbot .ll-header .ll-drop {
+  width: 22px;
+  height: 26px;
+  flex-shrink: 0;
+}
+#ll-chatbot .ll-header-text { display: flex; flex-direction: column; line-height: 1.2; }
+#ll-chatbot .ll-header-title { font-weight: 700; font-size: 0.95rem; }
+#ll-chatbot .ll-header-sub { font-size: 0.7rem; opacity: 0.85; }
+#ll-chatbot .ll-header-sub::before {
+  content: "●";
+  color: #6fe08a;
+  margin-right: 4px;
+  font-size: 0.6rem;
+}
+
+/* ---- Body / messages ---- */
+#ll-chatbot .ll-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  background: #faf8f5;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#ll-chatbot .ll-body::-webkit-scrollbar { width: 6px; }
+#ll-chatbot .ll-body::-webkit-scrollbar-thumb { background: var(--ll-border); border-radius: 4px; }
+
+#ll-chatbot .ll-msg {
+  max-width: 85%;
+  padding: 9px 12px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  white-space: pre-wrap;
+}
+#ll-chatbot .ll-msg.bot {
+  align-self: flex-start;
+  background: #fff;
+  border: 1px solid var(--ll-border);
+  color: var(--ll-text);
+  border-bottom-left-radius: 3px;
+}
+#ll-chatbot .ll-msg.user {
+  align-self: flex-end;
+  background: var(--ll-primary);
+  color: #fff;
+  border-bottom-right-radius: 3px;
+}
+#ll-chatbot .ll-msg.error {
+  align-self: flex-start;
+  background: #fdecea;
+  border: 1px solid #f3b4ac;
+  color: #8a1c11;
+}
+#ll-chatbot .ll-msg.system {
+  align-self: center;
+  background: transparent;
+  color: var(--ll-soft-text);
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+/* ---- Quick reply buttons ---- */
+#ll-chatbot .ll-quick-replies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-self: flex-start;
+  max-width: 100%;
+}
+#ll-chatbot .ll-quick-btn {
+  border: 1px solid var(--ll-primary);
+  background: #fff;
+  color: var(--ll-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+#ll-chatbot .ll-quick-btn:hover {
+  background: var(--ll-primary);
+  color: #fff;
+}
+#ll-chatbot .ll-quick-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ---- Typing indicator ---- */
+#ll-chatbot .ll-typing {
+  align-self: flex-start;
+  display: flex;
+  gap: 4px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid var(--ll-border);
+  border-radius: 12px;
+  border-bottom-left-radius: 3px;
+}
+#ll-chatbot .ll-typing span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ll-soft-text);
+  animation: ll-bounce 1.2s infinite ease-in-out;
+}
+#ll-chatbot .ll-typing span:nth-child(2) { animation-delay: 0.15s; }
+#ll-chatbot .ll-typing span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes ll-bounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
+/* ---- Input row ---- */
+#ll-chatbot .ll-input-row {
+  flex-shrink: 0;
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+  border-top: 1px solid var(--ll-border);
+  background: #fff;
+}
+#ll-chatbot .ll-input-row input {
+  flex: 1;
+  border: 1px solid var(--ll-border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 0.85rem;
+  outline: none;
+  min-width: 0;
+}
+#ll-chatbot .ll-input-row input:focus { border-color: var(--ll-primary); }
+#ll-chatbot .ll-input-row button {
+  border: none;
+  background: var(--ll-primary);
+  color: #fff;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#ll-chatbot .ll-input-row button:disabled { opacity: 0.5; cursor: default; }
+#ll-chatbot .ll-input-row button svg { width: 16px; height: 16px; }
+
+/* ---- Mobile responsive ---- */
+@media (max-width: 480px) {
+  #ll-chatbot { right: 12px; bottom: 12px; }
+  #ll-chatbot .ll-window {
+    width: calc(100vw - 24px);
+    height: calc(100vh - 100px);
+    bottom: 68px;
+    right: -8px;
+  }
+}
